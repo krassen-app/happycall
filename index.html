@@ -21,7 +21,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 </style>
 </head>
 <body>
-<iframe id="app" src="https://script.google.com/macros/s/AKfycbxAgY4FdQV81wqa0O2QeLDYptloth9xOPbO2q-2EVmdGTgYWZwstDcFqtqEHzlz01O5eA/exec" title="크라센 해피콜"></iframe>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbxAgY4FdQV81wqa0O2QeLDYptloth9xOPbO2q-2EVmdGTgYWZwstDcFqtqEHzlz01O5eA/exec" title="크라센 해피콜" allow="clipboard-read; clipboard-write"></iframe>
 <div class="ov" id="tip"><div class="md"><h2>앱 설치하기</h2><div id="tipBody"></div><button id="tipClose">닫기</button></div></div>
 <script>
 {
@@ -45,6 +45,12 @@ async function install(){
   if(dp){const p=dp;dp=null;p.prompt();try{await p.userChoice}catch(e){}}
   else showTip();
 }
+addEventListener('message',async e=>{
+  if(!e.data||e.data.hc!=='copy')return;
+  let ok=false;
+  try{const blob=await (await fetch(e.data.url)).blob();await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);ok=true}catch(x){}
+  try{e.source.postMessage({hc:'copy-res',ok},'*')}catch(x){}
+});
 addEventListener('message',e=>{
   if(!e.data||e.data.hc!=='install')return;
   try{e.source.postMessage({hc:'ack'},'*')}catch(x){}
